@@ -50,17 +50,16 @@ minerth/
 
 Read the [game rules](GAME.md) for expected behavior and the [protocol](PROTOCOL.md) for commands, events, and fixtures.
 
-## Proposed ownership
+## ownership
 
-The two maintainers can confirm this split and track assignments on GitHub issues. Lead means keeping the component moving and reviewing changes to it.
 
 | Area | Lead | Review or collaboration |
 | --- | --- | --- |
-| Rust server networking, handshake, command queues, and clock | Brahem | Teammate reviews scheduling and multiplayer behavior. |
-| World generation, map, vision, and sound | Teammate | Brahem reviews world rules and wraparound tests. |
+| Rust server networking, handshake, command queues, and clock | Brahem | fihry reviews scheduling and multiplayer behavior. |
+| World generation, map, vision, and sound | fihry | Brahem reviews world rules and wraparound tests. |
 | Rituals, arrivals, and win condition | Brahem | Both agree on the behavior and run a match together. |
-| Python starter and reference bots | Teammate | Brahem reviews protocol use. New contributors can write their own strategies. |
-| Browser spectator | Brahem for the server feed, teammate for the initial canvas | Contributors can take tile icons, click inspection, event fixtures, or sound animation with a maintainer reviewing. |
+| Python starter and reference bots | fihry | Brahem reviews protocol use. New contributors can write their own strategies. |
+| Browser spectator | Brahem for the server feed, fihry for the initial canvas | Contributors can take tile icons, click inspection, event fixtures, or sound animation with a maintainer reviewing. |
 | Docs, demo, and release prep | Both | Update the docs with the interface change and credit contributors in the demo or release notes. |
 
 ## Milestones
