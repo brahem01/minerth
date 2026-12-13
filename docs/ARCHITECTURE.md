@@ -70,5 +70,4 @@ Read the [game rules](GAME.md) for expected behavior and the [protocol](PROTOCOL
 | Survival and spectator | Bots look, turn, find food, and starve. The spectator can inspect a tile and visualize a broadcast. A new contributor can run the starter bot locally. |
 | Teams and rituals | Bots call teammates, collect stones, and complete rituals. A match with two teams ends when one team has six players at level 8. |
 
-Publish a short clip of the first wraparound and add the real run commands to the README once the first milestone works. Put longer tasks and their acceptance criteria in the matching GitHub milestone.
 
