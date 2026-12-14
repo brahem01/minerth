@@ -1,0 +1,10 @@
+services:
+  server:
+    image: rust:1.75-slim
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command: cargo run --manifest-path server/Cargo.toml -- -p 4040 -x 20 -y 20 -n amber jade -c 1 -t 100 -s 1
+    ports:
+      - "4040:4040"
+      - "4243:4243"
