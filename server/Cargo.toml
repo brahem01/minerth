@@ -1,0 +1,11 @@
+[package]
+name = "minerth-server"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "=4.5.4", features = ["derive"] }
+tokio = { version = "=1.38.0", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tracing = "=0.1.40"
+tracing-subscriber = { version = "=0.3.18", features = ["env-filter"] }
