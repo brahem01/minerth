@@ -25,13 +25,13 @@ Install Git and the tools for your area. The server uses stable Rust and Cargo, 
 **Terminal 1** starts the server. The demo names the teams `amber` and `jade` and opens one initial slot per team.
 
 ```bash
-cargo run --manifest-path server/Cargo.toml -- -p 4242 -x 20 -y 20 -n amber jade -c 1 -t 100 -s 1
+cargo run --manifest-path server/Cargo.toml -- -p 4040 -x 20 -y 20 -n amber jade -c 1 -t 100 -s 1
 ```
 
 **Terminal 2** connects the starter bot.
 
 ```bash
-python3 bots/hungry.py -n amber -p 4242
+python3 bots/hungry.py -n amber -p 4040
 ```
 
 **Terminal 3** starts the browser viewer.
@@ -41,7 +41,7 @@ npm --prefix watch ci
 npm --prefix watch run dev
 ```
 
-Open the Vite URL printed in that terminal. The planned local spectator endpoint is `ws://localhost:4243/spectate`. The bot's TCP port is `4242`.
+Open the Vite URL printed in that terminal. The planned local spectator endpoint is `ws://localhost:4243/spectate`. The bot's TCP port is `4040`.
 
 ## Your first bot change
 

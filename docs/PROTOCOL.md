@@ -13,7 +13,7 @@ The server takes the bot TCP port, map dimensions, team names, and initial slots
 
 ## Bot connection
 
-Open a TCP connection to the server's bot port. The local examples use port `4242`. Messages are UTF-8 lines ending in LF (`\n`). A TCP read can hold part of a line or several lines, so parse by delimiter.
+Open a TCP connection to the server's bot port. The local examples use port `4040`. Messages are UTF-8 lines ending in LF (`\n`). A TCP read can hold part of a line or several lines, so parse by delimiter.
 
 1. The server sends `WELCOME`.
 2. The client sends its team name as a line.
