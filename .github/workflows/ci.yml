@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo fmt --manifest-path server/Cargo.toml --check
+      - run: cargo test --manifest-path server/Cargo.toml
+      - run: cargo clippy --manifest-path server/Cargo.toml --all-targets -- -D warnings
+
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: watch/package-lock.json
+      - run: npm --prefix watch ci
+      - run: npm --prefix watch run build
