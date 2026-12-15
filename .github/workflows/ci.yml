@@ -16,6 +16,15 @@ jobs:
       - run: test -z "$(gofmt -l server/*.go)"
       - run: go test ./server
 
+  bots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python -m unittest discover -s bots -p 'test_*.py'
+
   watch:
     runs-on: ubuntu-latest
     steps:

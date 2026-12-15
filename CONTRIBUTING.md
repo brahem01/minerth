@@ -34,6 +34,12 @@ go run ./server -p 4040 -x 20 -y 20 -n amber jade -c 1 -t 100 -s 1
 python3 bots/hungry.py -n amber -p 4040
 ```
 
+WIWI is an alternative bot that greets other players and prioritizes visible food.
+
+```bash
+python3 bots/wiwi.py -n amber -p 4040
+```
+
 **Terminal 3** starts the browser viewer.
 
 ```bash
@@ -60,6 +66,9 @@ go test ./server
 
 # Browser viewer
 npm --prefix watch run build
+
+# Python bots
+python3 -m unittest discover -s bots -p 'test_*.py'
 ```
 
 For a bot change, connect it to a local server and show the behavior you changed. For a protocol change, exercise the relevant client against the server and update the matching example in [PROTOCOL.md](docs/PROTOCOL.md). For viewer changes, include a screenshot or short clip if the result is visible.
