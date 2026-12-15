@@ -1,17 +1,17 @@
 # Project structure
 
-Minerth is planned as one repository. The Rust server owns game state and timing. A Python bot asks what its player can see and decides what to do next. The TypeScript spectator renders the server's public match state.
+Minerth is planned as one repository. The Go server owns game state and timing. A Python bot asks what its player can see and decides what to do next. The TypeScript spectator renders the server's public match state.
 
 ## Stack
 
 | Component | Technology | Responsibilities |
 | --- | --- | --- |
-| Server | Rust, Tokio, Clap, `tracing` | TCP sessions, CLI configuration, game clock, simulation, and structured logs |
+| Server | Go standard library | TCP sessions, CLI configuration, game clock, simulation, and structured logs |
 | Bots | Python 3 standard library | TCP client, world perception, and strategy. Keep the starter in one editable file. |
 | Spectator | TypeScript, Vite, Canvas 2D | Draw the map, update it from live events, inspect tiles, and show broadcasts without a game engine. |
 | Bot transport | Line-based TCP | One player per connection. The server sends replies and in-game events. |
-| Spectator transport | Read-only WebSocket with JSON | A separate endpoint on the Rust server serves a snapshot and live events to the browser. |
-| Local setup and checks | Cargo, npm, Docker Compose, GitHub Actions | Native development for each component, a bundled demo once it runs, and automated build and smoke checks |
+| Spectator transport | Read-only WebSocket with JSON | A separate endpoint on the Go server serves a snapshot and live events to the browser. |
+| Local setup and checks | Go, npm, Docker Compose, GitHub Actions | Native development for each component, a bundled demo once it runs, and automated build and smoke checks |
 
 ## Planned layout
 
@@ -19,17 +19,16 @@ Minerth is planned as one repository. The Rust server owns game state and timing
 minerth/
 ├── README.md
 ├── CONTRIBUTING.md
+├── go.mod
 ├── docs/
 │   ├── GAME.md
 │   ├── ARCHITECTURE.md
 │   └── PROTOCOL.md
 ├── server/
-│   ├── Cargo.toml
-│   ├── src/
-│   │   ├── main.rs         # startup and CLI
-│   │   ├── net/            # TCP sessions and spectator WebSocket
-│   │   └── game/           # clock, map, actions, and rules
-│   └── tests/              # rules and socket integration tests
+│   ├── main.go             # startup and CLI
+│   ├── main_test.go        # CLI tests
+│   ├── net/                # TCP sessions and spectator WebSocket
+│   └── game/               # clock, map, actions, and rules
 ├── bots/
 │   ├── hungry.py           # starter bot
 │   └── gatherer.py         # reference strategy
@@ -43,7 +42,7 @@ minerth/
 
 ## How the pieces work together
 
-1. Tokio tasks accept connections and assemble lines from TCP. Each session has bounded command buffering. A connection waiting to read or write yields to the other tasks.
+1. Go goroutines accept connections and assemble lines from TCP. Each session has bounded command buffering. A connection waiting to read or write yields to the other goroutines.
 2. One simulation loop owns the world. It schedules action completion, starvation, and arrivals on the game clock. It applies results and emits replies and events. Socket I/O stays outside the simulation loop. If a connection's outbound queue fills, close that connection so the game clock can keep moving.
 3. The WebSocket task sends a consistent snapshot and then events after that snapshot. The browser applies those events in order and uses its local copy of the map to inspect tiles. A slow spectator can reconnect for a fresh snapshot.
 4. Bots keep strategy separate from parsing where possible. The server owns the math for vision, sound, resource generation, and rituals. A bot can plan around those rules while the server decides the outcome.
@@ -55,7 +54,7 @@ Read the [game rules](GAME.md) for expected behavior and the [protocol](PROTOCOL
 
 | Area | Lead | Review or collaboration |
 | --- | --- | --- |
-| Rust server networking, handshake, command queues, and clock | Brahem | fihry reviews scheduling and multiplayer behavior. |
+| Go server networking, handshake, command queues, and clock | Brahem | fihry reviews scheduling and multiplayer behavior. |
 | World generation, map, vision, and sound | fihry | Brahem reviews world rules and wraparound tests. |
 | Rituals, arrivals, and win condition | Brahem | Both agree on the behavior and run a match together. |
 | Python starter and reference bots | fihry | Brahem reviews protocol use. New contributors can write their own strategies. |

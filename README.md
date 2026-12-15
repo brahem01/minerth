@@ -4,7 +4,7 @@
 
 Inspired by Zappy, Minerth is a multiplayer game where every player is a program. Write a bot, give it a team, and let it loose. It has to find food, gather stones, and bring other bots to the same square for a ritual. Get six members of one team to level 8 and you win.
 
-A Rust server runs the world. Python starter bots give you a place to begin. A browser spectator lets you follow the match, inspect a square, and see where a broadcast came from.
+A Go server runs the world. Python starter bots give you a place to begin. A browser spectator lets you follow the match, inspect a square, and see where a broadcast came from.
 
 ## The first world
 

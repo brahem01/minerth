@@ -1,6 +1,6 @@
 # Network protocol
 
-This is the draft contract for the Rust server, Python bots, and browser spectator. The first milestone needs the bot handshake and `advance`, plus a spectator snapshot and movement event. The rest of this document gives the proposed messages for later milestones. Timings and reply formats beyond the supplied Zappy brief are draft choices.
+This is the draft contract for the Go server, Python bots, and browser spectator. The first milestone needs the bot handshake and `advance`, plus a spectator snapshot and movement event. The rest of this document gives the proposed messages for later milestones. Timings and reply formats beyond the supplied Zappy brief are draft choices.
 
 ## Command-line interface
 
