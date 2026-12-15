@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -165,4 +166,17 @@ func main() {
 		cfg.Speed,
 		seed,
 	)
+
+	world, err := newWorld(cfg)
+	if err != nil {
+		log.Fatalf("initialize world: %v", err)
+	}
+	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", cfg.Port))
+	if err != nil {
+		log.Fatalf("listen for bot connections: %v", err)
+	}
+	log.Printf("Bot TCP server listening on %s", listener.Addr())
+	if err := (&botServer{world: world}).serve(listener); err != nil {
+		log.Fatalf("bot TCP server stopped: %v", err)
+	}
 }

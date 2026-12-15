@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"sync"
 )
@@ -8,6 +9,11 @@ import (
 const (
 	initialFoodTicks = 1260
 	actionTicks      = 7
+)
+
+var (
+	errUnknownTeam = errors.New("unknown team")
+	errTeamFull    = errors.New("team is full")
 )
 
 type Player struct {
@@ -70,10 +76,10 @@ func (w *World) join(team string) (*Player, uint32, Event, error) {
 
 	remaining, exists := w.slots[team]
 	if !exists {
-		return nil, 0, Event{}, fmt.Errorf("unknown team")
+		return nil, 0, Event{}, errUnknownTeam
 	}
 	if remaining == 0 {
-		return nil, 0, Event{}, fmt.Errorf("team is full")
+		return nil, 0, Event{}, errTeamFull
 	}
 
 	w.nextID++
