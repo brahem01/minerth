@@ -9,10 +9,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo fmt --manifest-path server/Cargo.toml --check
-      - run: cargo test --manifest-path server/Cargo.toml
-      - run: cargo clippy --manifest-path server/Cargo.toml --all-targets -- -D warnings
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+      - run: test -z "$(gofmt -l server/*.go)"
+      - run: go test ./server
+
+  bots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python -m unittest discover -s bots -p 'test_*.py'
 
   watch:
     runs-on: ubuntu-latest

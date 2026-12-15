@@ -12,7 +12,7 @@ You can start with one change to a bot, one test, or one part of the spectator. 
 | --- | --- |
 | Python | Make a copy of the starter bot that turns toward food when it can see some. |
 | TypeScript | Show the food and stone counts when someone clicks a tile in the spectator. |
-| Rust | Cover west and north wraparound with a small fixed map in a test. |
+| Go | Cover west and north wraparound with a small fixed map in a test. |
 | Technical writing | Add a transcript showing what a bot sees after moving over an edge. |
 | Art | Draw a pair of tile icons with silhouettes that stay distinct at board size. |
 
@@ -20,18 +20,24 @@ You can start with one change to a bot, one test, or one part of the spectator. 
 
 The project is in planning. These are the intended commands after each component is scaffolded. Run them from the Minerth root.
 
-Install Git and the tools for your area. The server uses stable Rust and Cargo, the bots use Python 3, and the viewer uses Node.js LTS and npm. Docker Compose will provide a combined setup once the demo runs.
+Install Git and the tools for your area. The server uses Go 1.22 or newer, the bots use Python 3, and the viewer uses Node.js LTS and npm. Docker Compose will provide a combined setup once the demo runs.
 
 **Terminal 1** starts the server. The demo names the teams `amber` and `jade` and opens one initial slot per team.
 
 ```bash
-cargo run --manifest-path server/Cargo.toml -- -p 4040 -x 20 -y 20 -n amber jade -c 1 -t 100 -s 1
+go run ./server -p 4040 -x 20 -y 20 -n amber jade -c 1 -t 100 -s 1
 ```
 
 **Terminal 2** connects the starter bot.
 
 ```bash
 python3 bots/hungry.py -n amber -p 4040
+```
+
+WIWI is an alternative bot that greets other players and prioritizes visible food.
+
+```bash
+python3 bots/wiwi.py -n amber -p 4040
 ```
 
 **Terminal 3** starts the browser viewer.
@@ -55,12 +61,14 @@ Use the checks for the components you touched once their scaffolding is availabl
 
 ```bash
 # Server
-cargo fmt --manifest-path server/Cargo.toml --check
-cargo clippy --manifest-path server/Cargo.toml --all-targets
-cargo test --manifest-path server/Cargo.toml
+test -z "$(gofmt -l server/*.go)"
+go test ./server
 
 # Browser viewer
 npm --prefix watch run build
+
+# Python bots
+python3 -m unittest discover -s bots -p 'test_*.py'
 ```
 
 For a bot change, connect it to a local server and show the behavior you changed. For a protocol change, exercise the relevant client against the server and update the matching example in [PROTOCOL.md](docs/PROTOCOL.md). For viewer changes, include a screenshot or short clip if the result is visible.
