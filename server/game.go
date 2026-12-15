@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"sort"
 	"sync"
 )
 
@@ -46,9 +47,30 @@ type World struct {
 	teams    []string
 	slots    map[string]uint32
 	players  map[uint64]*Player
+	subs     map[chan Event]struct{}
 	nextID   uint64
 	tick     uint64
 	sequence uint64
+}
+
+type Snapshot struct {
+	Type           string         `json:"type"`
+	Version        int            `json:"version"`
+	Seq            uint64         `json:"seq"`
+	Tick           uint64         `json:"tick"`
+	Width          int            `json:"width"`
+	Height         int            `json:"height"`
+	TicksPerSecond uint32         `json:"ticks_per_second"`
+	Teams          []string       `json:"teams"`
+	Winner         *string        `json:"winner"`
+	Tiles          []SnapshotTile `json:"tiles"`
+	Players        []Player       `json:"players"`
+}
+
+type SnapshotTile struct {
+	X         int            `json:"x"`
+	Y         int            `json:"y"`
+	Resources map[string]int `json:"resources"`
 }
 
 func newWorld(cfg Args) (*World, error) {
@@ -63,6 +85,7 @@ func newWorld(cfg Args) (*World, error) {
 		teams:   append([]string(nil), cfg.Teams...),
 		slots:   make(map[string]uint32, len(cfg.Teams)),
 		players: make(map[uint64]*Player),
+		subs:    make(map[chan Event]struct{}),
 	}
 	for _, team := range cfg.Teams {
 		world.slots[team] = cfg.Slots
@@ -98,6 +121,7 @@ func (w *World) join(team string) (*Player, uint32, Event, error) {
 	w.slots[team]--
 	event := w.newEventLocked("player_joined")
 	event.Player = clonePlayer(player)
+	w.publishLocked(event)
 	return player, w.slots[team], event, nil
 }
 
@@ -128,6 +152,7 @@ func (w *World) act(playerID uint64, command string) (string, *Event) {
 		event.X = intPointer(player.X)
 		event.Y = intPointer(player.Y)
 		event.Heading = player.Heading
+		w.publishLocked(event)
 		return "ok", &event
 	case "right":
 		player.Heading = turn(player.Heading, 1)
@@ -140,7 +165,61 @@ func (w *World) act(playerID uint64, command string) (string, *Event) {
 	w.tick += actionTicks
 	event := w.newEventLocked("player_updated")
 	event.Player = clonePlayer(player)
+	w.publishLocked(event)
 	return "ok", &event
+}
+
+func (w *World) subscribe() (Snapshot, <-chan Event, func()) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	events := make(chan Event, 64)
+	w.subs[events] = struct{}{}
+	snapshot := w.snapshotLocked()
+	cancel := func() {
+		w.mu.Lock()
+		if _, exists := w.subs[events]; exists {
+			delete(w.subs, events)
+			close(events)
+		}
+		w.mu.Unlock()
+	}
+	return snapshot, events, cancel
+}
+
+func (w *World) snapshotLocked() Snapshot {
+	players := make([]Player, 0, len(w.players))
+	ids := make([]uint64, 0, len(w.players))
+	for id := range w.players {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	for _, id := range ids {
+		players = append(players, *clonePlayer(w.players[id]))
+	}
+	return Snapshot{
+		Type:           "snapshot",
+		Version:        1,
+		Seq:            w.sequence,
+		Tick:           w.tick,
+		Width:          w.width,
+		Height:         w.height,
+		TicksPerSecond: w.speed,
+		Teams:          append([]string(nil), w.teams...),
+		Tiles:          []SnapshotTile{},
+		Players:        players,
+	}
+}
+
+func (w *World) publishLocked(event Event) {
+	for subscriber := range w.subs {
+		select {
+		case subscriber <- event:
+		default:
+			delete(w.subs, subscriber)
+			close(subscriber)
+		}
+	}
 }
 
 func (w *World) newEventLocked(eventType string) Event {
