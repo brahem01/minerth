@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Args struct {
@@ -175,8 +177,25 @@ func main() {
 	if err != nil {
 		log.Fatalf("listen for bot connections: %v", err)
 	}
+	spectatorListener, err := net.Listen("tcp", ":4243")
+	if err != nil {
+		log.Fatalf("listen for spectators: %v", err)
+	}
+
+	serverErrors := make(chan error, 2)
+	go func() {
+		serverErrors <- (&botServer{world: world}).serve(listener)
+	}()
+	spectatorHTTP := &http.Server{
+		Handler:           &spectatorServer{world: world},
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	go func() {
+		serverErrors <- spectatorHTTP.Serve(spectatorListener)
+	}()
 	log.Printf("Bot TCP server listening on %s", listener.Addr())
-	if err := (&botServer{world: world}).serve(listener); err != nil {
-		log.Fatalf("bot TCP server stopped: %v", err)
+	log.Printf("Spectator WebSocket listening on ws://%s/spectate", spectatorListener.Addr())
+	if err := <-serverErrors; err != nil && err != http.ErrServerClosed {
+		log.Fatalf("server stopped: %v", err)
 	}
 }

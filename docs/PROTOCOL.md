@@ -2,11 +2,13 @@
 
 This is the draft contract for the Go server, Python bots, and browser spectator. The first milestone needs the bot handshake and `advance`, plus a spectator snapshot and movement event. The rest of this document gives the proposed messages for later milestones. Timings and reply formats beyond the supplied Zappy brief are draft choices.
 
+The current server implements team admission, `advance`, `left`, and `right` over TCP, plus the spectator snapshot and player join/movement/turn events at `ws://localhost:4243/spectate`. Other bot commands in this document are planned and currently reply `ko`. Resource generation, real-time action scheduling, and starvation are not implemented yet.
+
 ## Command-line interface
 
 ```text
 minerth-server -p <port> -x <width> -y <height> -n <team> [<team> ...] -c <slots> [-t <speed>] [-s <seed>]
-python3 bots/hungry.py -n <team> -p <port> [-h <hostname>]
+python3 bots/hungry.py -n <team> -p <port> [-H <hostname>]
 ```
 
 The server takes the bot TCP port, map dimensions, team names, and initial slots per team. Speed defaults to 100 ticks per second. The optional seed controls initial world generation. The bot connects to `localhost` by default. The [contribution guide](../CONTRIBUTING.md#set-up-locally) gives a complete local example.
